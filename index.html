@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Automation Request Clarifier</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#111}
+    textarea,input,button,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px}
+    textarea{min-height:120px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .card{border:1px solid #eee;padding:14px;border-radius:12px;background:#fafafa;margin-top:14px}
+    .muted{color:#666;font-size:13px}
+    pre{white-space:pre-wrap;word-wrap:break-word;background:#fff;border:1px solid #eee;border-radius:10px;padding:12px}
+  </style>
+</head>
+<body>
+  <h1>Automation Request Clarifier</h1>
+  <p class="muted">Turn a vague “I need a tool to automate X” request into a build-ready MVP brief in 30 seconds.</p>
+
+  <label>Raw request</label>
+  <textarea id="raw" placeholder="Example: I need a tool to turn long YouTube videos into 3 short social posts + title ideas"></textarea>
+
+  <div class="row">
+    <div><label>User type</label><input id="userType" placeholder="creator / solo founder / ops"/></div>
+    <div><label>Time budget</label><select id="budget"><option>≤ 90 min MVP</option><option>1 day</option><option>1 week</option></select></div>
+  </div>
+
+  <button id="gen">Generate MVP Brief</button>
+
+  <div class="card">
+    <strong>Output</strong>
+    <pre id="out">Your structured brief will appear here...</pre>
+  </div>
+
+<script>
+function infer(raw){
+  const lower=raw.toLowerCase();
+  const intents=[];
+  if(/youtube|video|reel|shorts|xiaohongshu|公众号|wechat/.test(lower)) intents.push('content repurposing');
+  if(/template|form|doc|document|pdf/.test(lower)) intents.push('template/document automation');
+  if(/tweet|x |twitter|post|social/.test(lower)) intents.push('social publishing workflow');
+  if(/lead|crm|contact|客户/.test(lower)) intents.push('lead capture/sync');
+  if(/scrape|crawler|爬虫/.test(lower)) intents.push('data extraction');
+  return intents.length?intents:['general productivity automation'];
+}
+
+function risks(raw){
+  const lower=raw.toLowerCase();
+  const r=[];
+  if(/login|账号|密码|cookie/.test(lower)) r.push('Needs login/session handling');
+  if(/api/.test(lower)) r.push('May require API key and quota management');
+  if(/scrape|crawler|爬虫/.test(lower)) r.push('Potential website ToS/copyright constraints');
+  if(!r.length) r.push('No obvious hard blockers for no-auth MVP');
+  return r;
+}
+
+document.getElementById('gen').onclick=()=>{
+  const raw=document.getElementById('raw').value.trim();
+  const userType=document.getElementById('userType').value.trim()||'individual creator';
+  const budget=document.getElementById('budget').value;
+  if(!raw){alert('Please enter a request');return;}
+
+  const intents=infer(raw);
+  const r=risks(raw);
+
+  const output=`# MVP Brief\n\n`+
+`## 1) Problem\n${raw}\n\n`+
+`## 2) Target User\n${userType}\n\n`+
+`## 3) Scope (${budget})\n- Input form for source data\n- One-click processing into structured output\n- Export as copy-ready text\n\n`+
+`## 4) Core Workflow\n1. User submits request\n2. Parse into task blocks\n3. Generate checklist + output template\n4. Show next-step actions\n\n`+
+`## 5) Intent Classification\n- ${intents.join('\n- ')}\n\n`+
+`## 6) Acceptance Criteria\n- Completes in under 10 seconds\n- Output has: objective, inputs, steps, risks\n- Works without login or paid API\n\n`+
+`## 7) Risks\n- ${r.join('\n- ')}\n\n`+
+`## 8) Next Build Step\nCreate a v2 with optional integrations (Google Sheets / Notion / webhook).`;
+
+  document.getElementById('out').textContent=output;
+};
+</script>
+</body>
+</html>
